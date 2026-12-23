@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriScan</title>
+<meta name="claude:search" content="NutriScan ialah web app pengesan kalori dan protein. Pengguna ambil gambar makanan, AI menganggar nilai nutrisi, sahkan saiz hidangan dan simpan ke rekod harian. Calorie scanner and food tracker in Malay.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--ink:#10231a;--mute:#5d7066;--line:#e0e8e2;--brand:#0f9d63;--brand2:#7bd14a;--on:#fff;--soft:#e6f5ec;--bad:#c2413b;--sh:0 10px 30px -12px rgba(16,60,40,.22);--ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1310;--card:#131f19;--ink:#e8f3ec;--mute:#94a89d;--line:#233329;--brand:#2fc986;--brand2:#a3e870;--on:#05170e;--soft:#173126;--bad:#ff8a80;--sh:0 10px 30px -12px rgba(0,0,0,.6)}}
+:root[data-theme=dark]{--bg:#0b1310;--card:#131f19;--ink:#e8f3ec;--mute:#94a89d;--line:#233329;--brand:#2fc986;--brand2:#a3e870;--on:#05170e;--soft:#173126;--bad:#ff8a80;--sh:0 10px 30px -12px rgba(0,0,0,.6)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:500 15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2}h2{font-size:18px;font-weight:800}
+.mute{color:var(--mute)}.small{font-size:13px}
+[hidden]{display:none!important}
+#app{max-width:1040px;margin:0 auto;padding:20px 16px 110px}
+.view{display:grid;gap:16px;animation:in .38s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--sh);min-width:0;transition:transform .25s var(--ease),opacity .5s var(--ease)}
+.rev{opacity:0;transform:translateY(18px) scale(.98)}.rev.on{opacity:1;transform:none}
+@media(hover:hover){.card.lift:hover{transform:translateY(-4px) scale(1.01)}.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}nav button:hover{color:var(--ink)}}
+button,input,select{font:inherit;color:inherit}
+.btn{position:relative;overflow:hidden;border:0;border-radius:14px;padding:13px 20px;font-weight:700;cursor:pointer;background:linear-gradient(120deg,var(--brand),var(--brand2));color:var(--on);transition:transform .18s var(--ease),filter .18s;min-height:48px;text-align:center}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn:active,nav button:active,.chip:active{transform:scale(.95)}
+.btn:disabled{opacity:.6;cursor:wait}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(16);opacity:0}}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+label{display:grid;gap:6px;font-weight:700;font-size:13px}
+input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.narrow{max-width:440px;width:100%;margin:0 auto}
+.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-size:32px;margin-bottom:12px}
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);z-index:5;width:min(440px,calc(100% - 24px))}
+nav button{flex:1;border:0;background:none;border-radius:16px;padding:8px 4px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer;transition:transform .18s,background .25s,color .25s}
+nav button span{display:block;font-size:19px}
+nav button[aria-current]{background:var(--soft);color:var(--ink)}
+.ringwrap{display:grid;place-items:center;position:relative;width:190px;height:190px;margin:8px auto}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringwrap div{position:absolute;text-align:center}.ringwrap b{font-size:34px;font-weight:800;display:block;line-height:1.1}
+.arc{transition:stroke-dashoffset 1s var(--ease)}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));transform-origin:left;animation:grow .9s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)!important}}
+.drop{aspect-ratio:4/3;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;text-align:center;overflow:hidden;position:relative;background:var(--bg)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(transparent 70%,rgba(80,230,150,.45) 98%,#8cffc0);animation:sweep 1.6s ease-in-out infinite alternate;will-change:transform}
+@keyframes sweep{from{transform:translateY(-95%)}to{transform:translateY(0)}}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin:0 3px;animation:dot .9s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{to{transform:translateY(-7px);opacity:.3}}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}.steps i.on{background:var(--brand)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 12px;cursor:pointer;font-size:13px;transition:transform .15s}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.big{font-size:40px;font-weight:800;line-height:1.1}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-120px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:700;transition:transform .35s var(--ease),visibility .35s;visibility:hidden;z-index:9;width:max-content;max-width:92%;text-align:center}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+@media(min-width:820px){nav{left:16px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;width:96px}body.in #app{padding-left:132px;max-width:1140px;padding-bottom:40px}}
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(123,209,74,.2),transparent 65%);top:-30vmax;right:-30vmax;animation:drift 12s ease-in-out infinite alternate}
+body::after{background:radial-gradient(circle,rgba(15,157,99,.18),transparent 65%);top:auto;right:auto;bottom:-35vmax;left:-30vmax;animation-delay:-6s}
+@keyframes drift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+.btn,.chip,nav button{touch-action:manipulation;transition:transform .35s var(--spring),filter .18s,color .25s}
+.btn:active,.chip:active,nav button:active{transform:scale(.92);transition-duration:.06s}
+.logo,.hero{animation:float 3s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-8px) rotate(3deg)}}
+.item,.chips .chip,.card form>*{animation:rise .45s var(--spring) backwards}
+.item:nth-child(2),.chip:nth-child(2),.card form>:nth-child(2){animation-delay:.05s}
+.item:nth-child(3),.chip:nth-child(3),.card form>:nth-child(3){animation-delay:.1s}
+.item:nth-child(4),.chip:nth-child(4),.card form>:nth-child(4){animation-delay:.15s}
+.item:nth-child(n+5),.chip:nth-child(n+5),.card form>:nth-child(n+5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.94)}}
+.big,.ringwrap,header h1{animation:pop .55s var(--spring) backwards}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+nav::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 26px)/4);border-radius:16px;background:var(--soft);transform:translateX(calc(var(--i,0)*(100% + 4px)));transition:transform .42s var(--spring)}
+nav button{position:relative}nav button[aria-current]{background:none}
+nav button[aria-current] span{animation:bounce .45s var(--spring)}
+@keyframes bounce{40%{transform:translateY(-5px) scale(1.25)}}
+#snd{position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);cursor:pointer;z-index:6;font-size:18px}
+#app{padding-top:64px}
+@media(min-width:820px){nav::before{right:6px;bottom:auto;width:auto;height:calc((100% - 24px)/4);transform:translateY(calc(var(--i,0)*(100% + 4px)))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rev{opacity:1;transform:none}.scan::after{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden aria-label="Menu utama">
+<button data-go="dash"><span>🏠</span>Utama</button>
+<button data-go="scan"><span>📷</span>Scan</button>
+<button data-go="hist"><span>🗂️</span>Sejarah</button>
+<button data-go="logout"><span>🚪</span>Keluar</button>
+</nav>
+<div id="toast" role="status"></div>
+<button id="snd" type="button"></button>
+<script>
+"use strict";
+// Makanan biasa: [nama, kcal/100g, protein g/100g, gram sehidangan] - nilai anggaran
+const FOODS=[["Nasi putih",130,2.7,200],["Nasi lemak (lengkap)",185,6,350],["Nasi goreng",170,5,350],["Nasi ayam",165,9,400],["Mee goreng",175,6,350],["Kuey teow goreng",170,6,350],["Laksa",90,4.5,450],["Roti canai",300,7,95],["Roti telur",270,9,140],["Ayam goreng",260,24,120],["Ayam bakar",190,27,120],["Rendang daging",230,20,100],["Ikan goreng",210,22,100],["Telur rebus",155,13,55],["Telur goreng",196,14,55],["Tempe goreng",250,15,60],["Tauhu goreng",190,12,80],["Sayur campur",60,2,100],["Satay ayam (5 cucuk)",220,20,150],["Burger ayam",250,12,200],["Pizza",266,11,200],["Roti putih",265,9,60],["Pisang",89,1.1,120],["Epal",52,0.3,180],["Susu penuh",61,3.2,250],["Teh tarik",55,1,250],["Milo ais",70,1.6,300],["Sirap",40,0,300]];
+const $=(s,r=document)=>r.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mem={users:{},session:null};
+try{const s=localStorage.getItem('nutriscan');if(s)mem=Object.assign(mem,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem('nutriscan',JSON.stringify(mem))}catch(e){toast('Data tak dapat disimpan pada peranti ini')}};
+const me=()=>mem.users[mem.session];
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const todays=()=>me().logs.filter(l=>dayKey(l.t)===dayKey(Date.now()));
+const sum=(a,k)=>a.reduce((n,x)=>n+x[k],0);
+const total=items=>({kcal:Math.round(items.reduce((n,i)=>n+i.k*i.g/100,0)),p:Math.round(items.reduce((n,i)=>n+i.p*i.g/100,0)*10)/10});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+let sample=null,canSee=false,aiReady=(async()=>{try{sample=await window.claude.use('sample');if(sample){const l=await sample.limits();canSee=!!l.images}}catch(e){}})();
+let draft={},ctrl=null,current='';
+
+const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);setTimeout(()=>e.target.classList.remove('rev','on'),600)}}),{threshold:.05}):null;
+function show(name,html){
+  current=name;
+  app.innerHTML='<div class="view">'+html+'</div>';
+  if(io)app.querySelectorAll('.card').forEach((c,i)=>{if(i){c.classList.add('rev');io.observe(c)}});
+  const inside=!!(me()&&me().profile&&name!=='end');
+  $('#nav').hidden=!inside;document.body.classList.toggle('in',inside);
+  const tab={dash:'dash',hist:'hist',edit:'hist'}[name]||'scan';
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.go===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#nav').style.setProperty('--i',{dash:0,scan:1,hist:2,logout:3}[name==='logout'?'logout':tab]);
+  scrollTo(0,0);
+}
+function go(to){
+  if(ctrl){ctrl.abort();ctrl=null}
+  if(to!=='start'&&to!=='auth'&&to!=='end'&&!me())to='auth';
+  if(me()&&!me().profile&&!['end','logout'].includes(to))to='profile';
+  ({start,auth,profile,dash,scan,hist,edit:()=>profile('edit'),manual,confirm:confirmView,result,again,logout,end}[to])();
+}
+
+function start(){show('start',`<section class="card narrow" style="text-align:center;margin-top:8vh"><div class="logo" style="margin-inline:auto">🥗</div><h1>NutriScan</h1><p class="mute" style="margin:10px 0 22px">Ambil gambar makanan, tahu anggaran kalori dan protein sebelum makan.</p><button class="btn" data-go="auth" style="width:100%">Mula</button></section>`)}
+
+function auth(mode){
+  mode=mode||(Object.keys(mem.users).length?'login':'reg');
+  const reg=mode==='reg';
+  show('auth',`<section class="card narrow"><div class="logo">🥗</div><h1>${reg?'Daftar akaun':'Log masuk'}</h1>
+  <form id="f" style="display:grid;gap:14px;margin-top:18px">
+  <label>Nama pengguna<input name="u" required minlength="3" maxlength="20" autocomplete="off"></label>
+  <label>Kata laluan<input name="p" type="password" required minlength="4" autocomplete="off"></label>
+  <p id="err" class="small" style="color:var(--bad);min-height:20px" role="alert"></p>
+  <button class="btn">${reg?'Daftar':'Log masuk'}</button>
+  <button type="button" class="btn alt" id="sw">${reg?'Saya dah ada akaun':'Daftar akaun baru'}</button></form>
+  <p class="small mute" style="margin-top:14px">Prototaip: akaun disimpan pada pelayar ini sahaja. Jangan guna kata laluan sebenar.</p></section>`);
+  $('#sw').onclick=()=>auth(reg?'login':'reg');
+  $('#f').onsubmit=async e=>{e.preventDefault();
+    const u=e.target.u.value.trim().toLowerCase(),h=await hash(u+':'+e.target.p.value),err=$('#err');
+    if(u.length<3){err.textContent='Nama pengguna sekurang-kurangnya 3 aksara.';return}
+    if(reg){if(Object.hasOwn(mem.users,u)){err.textContent='Nama pengguna sudah wujud.';return}mem.users[u]={h,profile:null,logs:[]}}
+    else if(!Object.hasOwn(mem.users,u)||mem.users[u].h!==h){err.textContent='Nama pengguna atau kata laluan salah.';return}
+    mem.session=u;save();toast(reg?'Akaun berjaya didaftar':'Selamat datang');go(me().profile?'dash':'profile');
+  };
+}
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return'x'+h}}
+
+function profile(edit){
+  const p=me().profile||{name:'',kcal:2000,protein:60};
+  show(edit?'edit':'profile',`<section class="card narrow"><h1>${edit?'Ubah profil':'Isi profil'}</h1><p class="mute">Tetapkan sasaran harian anda. Kalau tak pasti, tanya pakar pemakanan.</p>
+  <form id="f" style="display:grid;gap:14px;margin-top:18px">
+  <label>Nama panggilan<input name="n" required maxlength="24" value="${esc(p.name)}"></label>
+  <label>Sasaran kalori (kcal)<input name="k" type="number" min="1200" max="6000" required value="${p.kcal}"></label>
+  <label>Sasaran protein (g)<input name="pr" type="number" min="20" max="300" required value="${p.protein}"></label>
+  <button class="btn">Simpan profil</button>${edit?'<button type="button" class="btn alt" data-go="hist">Batal</button>':''}</form></section>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const f=e.target;if(!f.n.value.trim()){toast('Isi nama dahulu');return}me().profile={name:f.n.value.trim(),kcal:+f.k.value,protein:+f.pr.value};save();toast('Profil disimpan');go(edit?'hist':'dash')};
+}
+
+const logRow=(l,del)=>`<div class="item"><div style="min-width:0"><b>${esc(l.name)}</b><div class="small mute">${new Date(l.t).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${l.p} g protein</div></div><div style="text-align:right;white-space:nowrap"><b>${l.kcal} kcal</b>${del?`<br><button class="chip" data-del="${l.t}">Padam</button>`:''}</div></div>`;
+
+function dash(){
+  const p=me().profile,t=todays(),k=Math.round(sum(t,'kcal')),pr=Math.round(sum(t,'p')*10)/10,C=2*Math.PI*80;
+  show('dash',`<header><p class="mute">Hai, ${esc(p.name)} 👋</p><h1>Ringkasan hari ini</h1></header>
+  <div class="grid"><section class="card" style="text-align:center"><div class="ringwrap"><svg width="190" height="190" viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="80" fill="none" stroke="var(--soft)" stroke-width="16"/><circle class="arc" id="arc" cx="95" cy="95" r="80" fill="none" stroke="var(--brand)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" ${k?'':'opacity="0"'}/></svg><div><b id="num">0</b><span class="small mute">/ ${p.kcal} kcal</span></div></div><p class="mute">${k>p.kcal?'Melebihi sasaran sebanyak '+(k-p.kcal):'Baki '+(p.kcal-k)} kcal</p></section>
+  <section class="card"><h2>Protein</h2><p class="big" style="margin-top:8px">${pr} g</p><p class="mute">daripada ${p.protein} g</p><div class="bar"><i style="transform:scaleX(${Math.min(1,pr/p.protein)})"></i></div><button class="btn" data-go="scan" style="width:100%;margin-top:22px">📷 Scan makanan</button></section></div>
+  <section class="card"><h2>Makanan hari ini</h2>${t.length?t.slice().reverse().map(l=>logRow(l)).join(''):'<p class="mute" style="margin-top:8px">Belum ada rekod. Scan makanan pertama anda.</p>'}</section>`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#arc');if(a)a.style.strokeDashoffset=C*(1-Math.min(1,k/p.kcal))}));
+  count($('#num'),k);
+}
+function count(el,to){if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to;return}const s=performance.now();(function f(n){const x=Math.min(1,(n-s)/800);el.textContent=Math.round(to*(1-Math.pow(1-x,3)));if(x<1&&el.isConnected)requestAnimationFrame(f)})(s)}
+
+const steps=n=>`<div class="steps" aria-label="Langkah ${n} daripada 4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+
+function scan(tip){
+  draft={};
+  show('scan',`${steps(1)}<section class="card narrow"><h1>Scan makanan</h1><p class="mute" style="margin-bottom:14px">Ambil gambar atau muat naik dari galeri.</p>
+  <div class="drop" id="drop"><div><div style="font-size:44px">🍽️</div><p class="mute small">Letak makanan di tempat terang,<br>ambil dari atas.</p></div></div>
+  ${tip?`<p style="color:var(--bad);margin-top:12px" role="alert">${esc(tip)}</p>`:''}
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="up" accept="image/*" hidden>
+  <div class="row" style="margin-top:14px"><button class="btn" id="bc">📷 Kamera</button><button class="btn alt" id="bu">🖼️ Muat naik</button></div>
+  <button class="btn alt" data-go="manual" style="width:100%;margin-top:10px">✍️ Cari / taip manual</button></section>`);
+  $('#bc').onclick=()=>$('#cam').click();$('#bu').onclick=()=>$('#up').click();
+  for(const i of['#cam','#up'])$(i).onchange=e=>e.target.files[0]&&handle(e.target.files[0]);
+  const d=$('#drop');d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();e.dataTransfer.files[0]&&handle(e.dataTransfer.files[0])};
+}
+
+async function handle(file){
+  let img,url=URL.createObjectURL(file);
+  try{img=new Image();img.src=url;await img.decode()}catch(e){scan('Fail itu tak boleh dibaca. Cuba gambar JPG atau PNG.');return}
+  const s=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,img.width*s|0);c.height=Math.max(1,img.height*s|0);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  draft={photo:c.toDataURL('image/jpeg',.85)};
+  const bad=quality(c);
+  if(bad){scan(bad+' Tip: cari cahaya, pegang telefon tetap, dan ambil semula.');return}
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  analyse(blob);
+}
+// semakan ringkas gambar: kecerahan dan kontras
+function quality(c){
+  const t=document.createElement('canvas');t.width=t.height=64;const x=t.getContext('2d');x.drawImage(c,0,0,64,64);
+  const d=x.getImageData(0,0,64,64).data;let s=0,q=0,n=4096;
+  for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];s+=l;q+=l*l}
+  const m=s/n,sd=Math.sqrt(Math.max(0,q/n-m*m));
+  if(m<35)return'Gambar terlalu gelap.';if(m>235)return'Gambar terlalu terang.';if(sd<12)return'Gambar kurang jelas.';return'';
+}
+
+async function analyse(blob){
+  show('ai',`${steps(2)}<section class="card narrow" style="text-align:center"><div class="drop scan"><img src="${draft.photo}" alt="Gambar makanan anda"></div><h2 style="margin-top:16px">AI sedang menganalisis…</h2><p class="dots" style="margin:14px"><i></i><i></i><i></i></p><button class="btn alt" data-go="scan">Batal</button></section>`);
+  const my=ctrl=new AbortController();
+  await aiReady;
+  if(my.signal.aborted)return;
+  try{
+    const r=sample&&canSee?await sample.json('Anda pakar nutrisi makanan Malaysia. Lihat gambar. Kenal pasti setiap makanan atau minuman dan anggarkan berat hidangan yang kelihatan. Balas JSON sahaja: {"jelas":true|false,"items":[{"nama":"nama dalam Bahasa Melayu","gram":nombor,"kcal100":kalori setiap 100g,"protein100":gram protein setiap 100g}]}. Jika bukan makanan, items kosong. Jika gambar kabur, jelas=false.',{images:[blob],signal:my.signal,modelTier:'default',cache:false}):await netlifyScan(my.signal);
+    if(my.signal.aborted)return;ctrl=null;
+    if(r&&r.jelas===false){scan('AI kata gambar kurang jelas. Cuba ambil semula.');return}
+    const items=(r&&Array.isArray(r.items)?r.items:[]).slice(0,10).map(i=>({n:String(i.nama||'').slice(0,60),g:clamp(i.gram,1,3000),k:clamp(i.kcal100,0,900),p:clamp(i.protein100,0,100)})).filter(i=>i.n);
+    if(!items.length){draft.msg='AI tak dapat kenal makanan dalam gambar. Cari atau taip sendiri.';go('manual');return}
+    draft.items=items;go('confirm');
+  }catch(e){if(my.signal.aborted)return;ctrl=null;draft.msg=e&&e.code==='rate_limited'?'AI sedang sibuk. Cuba lagi sekejap atau taip manual.':'Analisis AI tidak berjaya. Cari atau taip makanan anda.';go('manual')}
+}
+async function netlifyScan(signal){
+  const res=await fetch('/.netlify/functions/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:draft.photo.split(',')[1]}),signal});
+  if(!res.ok)throw{code:res.status===429?'rate_limited':'failed'};
+  return res.json();
+}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
+
+function manual(){
+  draft.items=draft.items||[];
+  show('manual',`${steps(2)}<section class="card narrow"><h1>Cari / taip makanan</h1>${draft.msg?`<p style="color:var(--bad)" role="alert">${esc(draft.msg)}</p>`:''}
+  <label style="margin-top:12px">Cari makanan<input id="q" placeholder="cth: nasi, ayam" autocomplete="off"></label>
+  <div class="chips" id="res" style="margin-top:12px;min-height:88px;align-content:flex-start"></div>
+  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Tiada dalam senarai? Taip sendiri</summary>
+  <form id="f" style="display:grid;gap:10px;margin-top:12px"><label>Nama<input name="n" required maxlength="60"></label><div class="row"><label>Gram<input name="g" type="number" min="1" max="3000" value="100" required></label><label>kcal / 100g<input name="k" type="number" min="0" max="900" required></label><label>Protein / 100g<input name="p" type="number" min="0" max="100" step="0.1" required></label></div><button class="btn alt">Tambah</button></form></details>
+  ${draft.items.length?`<button class="btn" data-go="confirm" style="width:100%;margin-top:14px">Teruskan (${draft.items.length} item)</button>`:''}</section>`);
+  const res=$('#res'),find=()=>{const q=$('#q').value.trim().toLowerCase(),l=FOODS.map((f,i)=>[f,i]).filter(([f])=>f[0].toLowerCase().includes(q)).slice(0,q?20:8);res.innerHTML=l.length?l.map(([f,i])=>`<button class="chip" data-food="${i}">+ ${esc(f[0])}</button>`).join(''):'<p class="mute">Tiada padanan. Taip sendiri di bawah.</p>'};
+  $('#q').oninput=find;find();
+  res.onclick=e=>{const b=e.target.closest('[data-food]');if(!b)return;const f=FOODS[b.dataset.food];draft.items.push({n:f[0],k:f[1],p:f[2],g:f[3]});draft.msg='';go('confirm')};
+  $('#f').onsubmit=e=>{e.preventDefault();const f=e.target;if(!f.n.value.trim())return;draft.items.push({n:f.n.value.trim(),g:+f.g.value,k:+f.k.value,p:+f.p.value});draft.msg='';go('confirm')};
+}
+
+function confirmView(){
+  if(!draft.items||!draft.items.length){go('manual');return}
+  show('confirm',`${steps(3)}<h1>Sahkan nama & saiz</h1><form id="f" style="display:grid;gap:14px">${draft.items.map((it,i)=>`<section class="card"><label>Nama makanan<input name="n${i}" required maxlength="60" value="${esc(it.n)}"></label>
+  <div class="row" style="margin-top:10px;align-items:flex-end"><label>Berat (gram)<input name="g${i}" type="number" min="1" max="3000" step="any" required value="${it.g}"></label><button type="button" class="btn danger" data-rm="${i}">Buang</button></div>
+  <div class="chips" style="margin-top:10px">${[['½',.5],['1×',1],['1½',1.5],['2×',2]].map(([t,m])=>`<button type="button" class="chip" data-size="${i}" data-g="${Math.round(it.base||it.g)*m}">${t} hidangan</button>`).join('')}</div></section>`).join('')}
+  <button type="button" class="btn alt" id="add">+ Tambah makanan</button><button class="btn">Kira kalori & protein</button></form>`);
+  draft.items.forEach(it=>it.base=it.base||it.g);
+  const f=$('#f'),read=()=>draft.items.forEach((it,i)=>{it.n=f['n'+i].value.trim()||it.n;it.g=clamp(f['g'+i].value,1,3000)});
+  f.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.size!==undefined){f['g'+b.dataset.size].value=b.dataset.g;toast('Saiz: '+b.dataset.g+' g')}
+    if(b.dataset.rm!==undefined){read();draft.items.splice(+b.dataset.rm,1);go(draft.items.length?'confirm':'manual')}
+    if(b.id==='add'){read();draft.msg='';go('manual')}};
+  f.onsubmit=e=>{e.preventDefault();read();draft.saved=false;go('result')};
+}
+
+function result(){
+  if(!draft.items){go('scan');return}
+  const t=total(draft.items),p=me().profile;
+  show('result',`${steps(4)}<section class="card narrow" style="text-align:center">${draft.photo?`<div class="drop" style="margin-bottom:14px"><img src="${draft.photo}" alt="Gambar makanan anda"></div>`:''}
+  <p class="mute">Anggaran untuk hidangan ini</p><p class="big"><span id="num">0</span> kcal</p><h2>${t.p} g protein</h2>
+  <p class="small mute">${Math.round(t.kcal/p.kcal*100)}% sasaran kalori · ${Math.round(t.p/p.protein*100)}% sasaran protein</p>
+  <div style="text-align:left;margin:14px 0">${draft.items.map(i=>{const x=total([i]);return`<div class="item"><div>${esc(i.n)}<div class="small mute">${i.g} g</div></div><div style="text-align:right">${x.kcal} kcal<div class="small mute">${x.p} g</div></div></div>`}).join('')}</div>
+  <p class="small mute" style="margin-bottom:14px">Anggaran sahaja. Minyak, gula dan berat sebenar boleh ubah nilai.</p>
+  <h2>Simpan rekod?</h2><div class="row" style="margin-top:10px"><button class="btn" id="yes">Ya, simpan</button><button class="btn alt" id="no">Tidak</button></div>
+  <button class="btn alt" data-go="confirm" style="width:100%;margin-top:10px">Ubah saiz</button></section>`);
+  count($('#num'),t.kcal);
+  $('#yes').onclick=()=>{if(draft.saved)return;draft.saved=true;me().logs.push({t:Date.now(),name:draft.items.map(i=>i.n).join(', '),kcal:t.kcal,p:t.p});me().logs=me().logs.slice(-500);save();chime();toast('Disimpan. Jumlah harian dikemas kini');go('again')};
+  $('#no').onclick=()=>go('again');
+}
+function again(){draft={};show('again',`<section class="card narrow" style="text-align:center;margin-top:8vh"><div class="hero" style="font-size:48px">✅</div><h1>Scan lagi?</h1><div class="row" style="margin-top:18px"><button class="btn" data-go="scan">Ya, scan lagi</button><button class="btn alt" data-go="dash">Tidak, ke dashboard</button></div></section>`)}
+
+function hist(){
+  const p=me().profile,l=me().logs.slice().reverse();
+  show('hist',`<h1>Sejarah & profil</h1><div class="grid" style="align-items:start"><section class="card"><h2>${esc(p.name)}</h2><p class="mute">Sasaran: ${p.kcal} kcal · ${p.protein} g protein</p><button class="btn alt" data-go="edit" style="width:100%;margin-top:14px">Ubah profil & sasaran</button></section>
+  <section class="card"><h2>Rekod makanan</h2>${l.length?l.map(x=>logRow(x,true)).join(''):'<p class="mute" style="margin-top:8px">Belum ada rekod.</p><button class="btn" data-go="scan" style="margin-top:12px">Scan sekarang</button>'}</section></div>`);
+}
+function logout(){
+  show('logout',`<section class="card narrow" style="text-align:center;margin-top:8vh"><h1>Log keluar?</h1><p class="mute">Rekod anda kekal disimpan.</p><div class="row" style="margin-top:18px"><button class="btn" id="out">Ya, keluar</button><button class="btn alt" data-go="dash">Batal</button></div></section>`);
+  $('#out').onclick=()=>{mem.session=null;draft={};save();go('end')};
+}
+function end(){show('end',`<section class="card narrow" style="text-align:center;margin-top:8vh"><div style="font-size:48px">👋</div><h1>Tamat</h1><p class="mute" style="margin:8px 0 20px">Anda sudah log keluar. Jumpa lagi!</p><button class="btn" data-go="auth">Log masuk semula</button></section>`)}
+
+// bunyi klik dijana terus oleh pelayar (tiada fail audio)
+let ac;
+function tone(f1,f2,dur,vol,delay=0){
+  if(mem.mute)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}
+}
+const clickSound=()=>tone(1400,600,.05,.12);
+const chime=()=>{tone(660,660,.12,.12);tone(990,990,.2,.12,.1)};
+function sndIcon(){const b=$('#snd');b.textContent=mem.mute?'🔇':'🔊';b.setAttribute('aria-label',mem.mute?'Hidupkan bunyi':'Matikan bunyi')}
+$('#snd').onclick=()=>{mem.mute=!mem.mute;save();sndIcon();clickSound()};sndIcon();
+document.addEventListener('click',e=>{if(e.target.closest('.btn,.chip,nav button,summary'))clickSound()},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.append(s);setTimeout(()=>s.remove(),600)});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+  const d=e.target.closest('[data-del]');if(d){
+    if(d.dataset.sure){me().logs=me().logs.filter(l=>String(l.t)!==d.dataset.del);save();toast('Rekod dipadam');hist()}
+    else{d.dataset.sure=1;d.textContent='Sahkan?';setTimeout(()=>{delete d.dataset.sure;d.textContent='Padam'},3000)}}
+});
+if(mem.session&&!me())mem.session=null;
+go(me()?'dash':'start');
+</script>
+</body>
+</html>
